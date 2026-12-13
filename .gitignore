@@ -1,0 +1,16 @@
+# Downloaded and generated model files
+llama-2-7b-base-fp16/
+llama-2-7b-fp8/
+.cache/
+
+# Evaluation output
+results/
+
+# Python environment and bytecode
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local logs
+*.log
