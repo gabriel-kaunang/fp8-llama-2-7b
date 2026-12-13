@@ -33,7 +33,7 @@ def score(model, data):
 @torch.inference_mode()
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("benchmark-results.json"))
+    parser.add_argument("--output", type=Path, default=Path("outputs/benchmark-results.json"))
     parser.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args()
     if args.repeats < 1:

@@ -14,13 +14,13 @@ Authenticate with `hf auth login`, then run:
 
 ## Export the FP8 model
 
-This command exports the **FP8** ONNX graph and its external weights to `fp8-onnx/`:
+This command exports the **FP8** ONNX graph and its external weights to `outputs/fp8-onnx/`:
 
 ```bash
 python export_fp8_onnx.py
 ```
 
-The FP8 graph and weights are written to `fp8-onnx/`. These generated artifacts are ignored by Git.
+The FP8 graph and weights are written to `outputs/fp8-onnx/`. These generated artifacts are ignored by Git.
 
 ## Run FP8 HellaSwag
 
@@ -34,13 +34,13 @@ The runner reports normalized accuracy, elapsed scoring time, and scored tokens 
 
 ## Benchmark
 
-To compare FP16 with FP8, first export a separate **FP16 reference** graph and weights to `fp16-onnx/`:
+To compare FP16 with FP8, first export a separate **FP16 reference** graph and weights to `outputs/fp16-onnx/`:
 
 ```bash
 python export_fp8_onnx.py --precision fp16
 ```
 
-That command generates FP16. Doesn't replace or modify the FP8 graph in `fp8-onnx/`. Then run the comparison on the same custom backend and 256 HellaSwag examples:
+That command generates FP16. Doesn't replace or modify the FP8 graph in `outputs/fp8-onnx/`. Then run the comparison on the same custom backend and 256 HellaSwag examples:
 
 ```bash
 python benchmark.py
@@ -54,4 +54,4 @@ The comparison below used an RTX 5090, 256 zero-shot HellaSwag questions, and on
 | 32 | 173 / 256 | 2,708 | 174 / 256 | 3,800 | 1.40× |
 | 64 | 173 / 256 | 2,558 | 174 / 256 | 3,359 | 1.31× |
 
-These are measured results for this implementation and GPU. `benchmark.py` writes detailed timings and score checks to `benchmark-results.json`.
+These are measured results for this implementation and GPU. `benchmark.py` writes detailed timings and score checks to `outputs/benchmark-results.json`.

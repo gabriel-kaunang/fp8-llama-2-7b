@@ -1,13 +1,9 @@
-# Downloaded and generated model files
-llama-2-7b-base-fp16/
-llama-2-7b-fp8/
+# Downloaded models and generated artifacts
+inputs/
+outputs/
 .cache/
 
 # Evaluation output
-results/
-benchmark-results.json
-fp8-hellaswag-results.json
-
 # Python environment and bytecode
 __pycache__/
 *.py[cod]
@@ -16,8 +12,3 @@ venv/
 
 # Local logs
 *.log
-
-# Local ONNX exports and checkpoint intermediates
-fp8-onnx/
-llama-2-7b-base-fp8-onnx/
-fp16-onnx/

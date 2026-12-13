@@ -11,9 +11,9 @@ from onnx import TensorProto as T, helper as h
 BASE = Path(__file__).resolve().parent
 from transformers import AutoModelForCausalLM
 
-MODEL = BASE / "llama-2-7b-base-fp16"
+MODEL = BASE / "inputs/llama-2-7b-base-fp16"
 DOMAIN = "research.llama.fp8"
-ARTIFACT = BASE / "fp8-onnx"
+ARTIFACT = BASE / "outputs/fp8-onnx"
 
 
 def quantize_rows(x):
@@ -141,7 +141,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--precision", choices=["fp8", "fp16"], default="fp8")
     args = parser.parse_args()
-    ARTIFACT = (args.output or BASE / (args.precision + "-onnx")).resolve()
+    ARTIFACT = (args.output or BASE / "outputs" / (args.precision + "-onnx")).resolve()
     ARTIFACT.parent.mkdir(parents=True, exist_ok=True)
     if ARTIFACT.exists():
         raise SystemExit(f"Export already exists: {ARTIFACT}")
