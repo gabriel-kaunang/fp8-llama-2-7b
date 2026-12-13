@@ -2,12 +2,22 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-python -m pip install 'torch==2.6.0' --index-url https://download.pytorch.org/whl/cu124
-python -m pip install safetensors 'lm-eval' transformers accelerate huggingface_hub
+python -m pip install 'torch==2.9.0' 'onnx==1.23.2' 'transformers==4.57.6' \
+  'datasets==5.0.1' 'lm-eval==0.4.13' 'accelerate==1.16.0' huggingface_hub
 
 if [[ ! -f llama-2-7b-base-fp16/model.safetensors.index.json ]]; then
-  hf download meta-llama/Llama-2-7b-hf --local-dir llama-2-7b-base-fp16 \
-    --exclude '*.bin' '*.pth'
+  if ! hf download meta-llama/Llama-2-7b-hf --local-dir llama-2-7b-base-fp16 \
+    --exclude '*.bin' --exclude '*.pth'
+  then
+    cat >&2 <<'EOF'
+Hugging Face could not download meta-llama/Llama-2-7b-hf.
+This is a gated model: accept Meta's access terms at
+https://huggingface.co/meta-llama/Llama-2-7b-hf, then authenticate with:
+  hf auth login
+and rerun ./setup.sh.
+EOF
+    exit 1
+  fi
 fi
 
 python - <<'PY'

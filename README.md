@@ -1,33 +1,57 @@
-# Llama-2-7B-Base FP8 simulation
+# Llama 2 7B FP8 ONNX
 
-## Files
+Ran this on RTX 5090, has FP8 support (https://www.techpowerup.com/gpu-specs/geforce-rtx-5090.c4216)
 
-- `llama-2-7b-base-fp16/`: official Llama 2 7B base checkpoint.
-- `llama-2-7b-fp8/`: FP8 E4M3FN checkpoint made from that base model.
-- `setup.sh`: install dependencies and download the base model.
-- `run.py`: make the FP8 checkpoint if needed, then compare both models.
-- `results/`: HellaSwag scores and previous run logs.
-- `.cache/fp8-restored-fp16/`: temporary FP16 computation copy of the FP8 weights.
+Exports Llama-2-7B base as FP8 E4M3FN ONNX graph and runs it with a custom backend. The FP8 graph includes FP8 operands for its matrix multiplications. The backend implements custom graph operations and uses CUDA and custom Triton kernels
 
-## Run
+## Setup
 
-To run the 300-example comparison:
+Authenticate with `hf auth login`, then run:
 
 ```bash
-python run.py
+./setup.sh
 ```
 
-For a quicker check, use `python run.py --limit 32`. The default batch size is 4;
-change it with `--batch-size` if needed.
+## Export the FP8 model
 
-## Sampled HellaSwag results
+This command exports the **FP8** ONNX graph and its external weights to `fp8-onnx/`:
 
-Sampled 300 HellaSwag validation examples because I don't have much time. The base FP16 model and the FP8 simulation both scored ~70% on the same examples. Run took ~13 minutes. These are sample results, not scores for the full HellaSwag dataset.
+```bash
+python export_fp8_onnx.py
+```
 
-The metric is HellaSwag 10-shot length-normalized accuracy. Both models score the same examples. 
+The FP8 graph and weights are written to `fp8-onnx/`. These generated artifacts are ignored by Git.
 
-I ran this on a Quadro RTX 6000, which can't execute FP8 kernels (see: https://www.techpowerup.com/gpu-specs/quadro-rtx-6000.c3307), so the saved FP8 weight values are converted to FP16 before inference. The runner now also rounds Q and K before Q×K, and attention probabilities and V before P×V. The matrix multiplications still use FP16, and the KV cache is not FP8. This measures simulated rounding effects, not FP8 speed.
+## Run FP8 HellaSwag
 
-Other quantization work sometimes omit quantizing certain ops/layers so I wanna see how well Llama-2-7b base performs on full FP8 inputs and weights
+Score 256 zero-shot HellaSwag validation examples with the custom FP8 backend:
 
-TODO: Run on FP8 GPU
+```bash
+python run_fp8.py
+```
+
+The runner reports normalized accuracy, elapsed scoring time, and scored tokens per second.
+
+## Benchmark
+
+To compare FP16 with FP8, first export a separate **FP16 reference** graph and weights to `fp16-onnx/`:
+
+```bash
+python export_fp8_onnx.py --precision fp16
+```
+
+That command generates FP16. Doesn't replace or modify the FP8 graph in `fp8-onnx/`. Then run the comparison on the same custom backend and 256 HellaSwag examples:
+
+```bash
+python benchmark.py
+```
+
+The comparison below used an RTX 5090, 256 zero-shot HellaSwag questions, and one timed pass per batch size after warmup. Accuracy is comparable for both. Token throughput counts continuation tokens scored across the 1,024 answer choices.
+
+| Candidate batch size | FP16 correct | FP16 scored tokens/s | FP8 correct | FP8 scored tokens/s | FP8 speedup |
+|---:|---:|---:|---:|---:|---:|
+| 16 | 173 / 256 | 2,854 | 174 / 256 | 3,937 | 1.38× |
+| 32 | 173 / 256 | 2,708 | 174 / 256 | 3,800 | 1.40× |
+| 64 | 173 / 256 | 2,558 | 174 / 256 | 3,359 | 1.31× |
+
+These are measured results for this implementation and GPU. `benchmark.py` writes detailed timings and score checks to `benchmark-results.json`.
